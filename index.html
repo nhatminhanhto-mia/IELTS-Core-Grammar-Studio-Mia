@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
- <title>IELTS Core Grammar Studio - Mia</title>
+  <title>IELTS Core Grammar Studio - Mia</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2760,11 +2760,12 @@
   <!-- FIREBASE GOOGLE AUTH & FIRESTORE REALTIME CLOUD SYNC (Lap <-> Mobile) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-analytics.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
     const FB_CFG_KEY = 'ielts_studio_firebase_config';
-    let app = null, auth = null, db = null, currentUser = null, unsubSnapshot = null, pushTimer = null;
+    let app = null, analytics = null, auth = null, db = null, currentUser = null, unsubSnapshot = null, pushTimer = null;
     let lastCloudSyncTime = 0, cloudLastTs = 0;
 
     function getActiveFirebaseConfig() {
@@ -2975,6 +2976,11 @@
       if (app) return true;
       try {
         app = initializeApp(cfg);
+        try {
+          analytics = getAnalytics(app);
+        } catch (analyticsErr) {
+          console.warn('Firebase Analytics skipped:', analyticsErr);
+        }
         auth = getAuth(app);
         db = getFirestore(app);
         onAuthStateChanged(auth, async (user) => {
